@@ -76,6 +76,49 @@ outStockMergeUploadServer <- function(input, output, session, dms_token, erp_tok
     }
 
   })
+
+
+
+
+  files_outStockMerge_update = tsui::var_file('files_outStockMerge_update')
+
+  shiny::observeEvent(input$btn_outStockMerge_upload_update, {
+
+    filename=files_outStockMerge_update()
+
+    if(filename==''  || is.null(filename)){
+
+      tsui::pop_notice("请先上传文件")
+
+
+    }else{
+
+
+      mdlEMsalOutStockUploadPkg::dms_sal_outStockEntry_input_update_delete(dms_token =dms_token )
+
+
+      data <- readxl::read_excel(filename,col_types = c("text", "text")
+      )
+
+      data = as.data.frame(data)
+      data = tsdo::na_standard(data)
+
+
+      tsda::db_writeTable2(token = dms_token,table_name = 'rds_src_ods_t_sal_outStock_update_input',r_object = data,append = TRUE)
+
+      mdlEMsalOutStockUploadPkg::dms_sal_outStock_update_upload(dms_token =dms_token )
+
+
+
+      tsui::pop_notice("更新成功")
+
+
+    }
+
+  })
+
+
+
 }
 
 
